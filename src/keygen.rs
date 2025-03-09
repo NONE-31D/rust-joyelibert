@@ -1,21 +1,292 @@
 //! Key generation following standard recommendations.
 
+use std::ops::Div;
+
 use curv::arithmetic::traits::*;
+use log::info;
 
 use crate::traits::*;
-use crate::{BigInt, Keypair, Paillier};
+use crate::{BigInt, Keypair, Paillier, JoyeLibert};
 
-impl KeyGeneration<Keypair> for Paillier {
-    fn keypair_with_modulus_size(bit_length: usize) -> Keypair {
-        let p = BigInt::sample_prime(bit_length / 2);
-        let q = BigInt::sample_prime(bit_length / 2);
-        Keypair { p, q }
+
+
+
+// should add picking up y 
+impl KeyGeneration<Keypair> for JoyeLibert {
+    fn keypair_precom() -> Keypair {
+        let p = BigInt::from_str_radix("310419134961011430246425433080716923193694364914810708653872001771278973091194331176489120898832656594845333367170144033853763346988099207847577502099861741848751476941262034622684462765202390060731362005845175553943453793562162717552618915657401805075016996239721728473149879877655472164770077899487112162556837111489100964634234163406210996744338835038262468375311386995543193184748230181636701020467748509658927173148471820746927393813790470608979176437335032688134366650212625422911461821275383131118805402057801240244774831362416836609", 10).unwrap();
+        let q = BigInt::from_str_radix("684759760503352406268308639922558605893221362404024591415665467170396512511454553522528322971260908754004478019428733082588541485611524605476342001076014804820805497022635583996547549507318367391733286449443634996404893362337633273744914934481567068962488535842609316769237619977545848964400923277297385695591929069587603450185759373950083887742911009484715502477162056713639327799484506465504124675432649882025554077373625466249723323500421850119403162058173490424488303745037611783992259372920782081374603742146850689891175699257382463223", 10).unwrap();
+        let y = BigInt::from_str_radix("903024781866963197176286978661855052240975567724187751661549220746302557967445487559445988824340345290891103221722956725167788805064927826943398268816125890837056435105467959458691946161868042624547585836294972503895740268107363154356949792342614862403863765463188170657609446574924007502735822953630819973781846691111708142974933070053675316056398781287518293139684950663466550482292780443333382142661128599981516893142333529953321356754638601604550289689327343452316319879237604429852805477480988172062356750422952825628232268988269831253398134601345223003205986682820366806432434291836274831073972393601940830621935704108422842068117463951678664517072063927333373883055942475347384694542072289266254780315978751734913211409313716832633699118536022394134304455225948715492928245763927126090772865070456678386658411225934392154068929255243776046134067061493690929911555487863347720109039710869331932745037822140414969448358608353655536284123062147897217220680702944381963653531135165611756495492253104853478711319970167472383078477877055251465938820593839490400562060896150770487", 10).unwrap();
+        let k: usize = 769;
+        let h = BigInt::from_str_radix("131967560873043850961671098196455621794212606999274097378984406529201310146677580265152577638980082903616400524452387176679584199076311512976671931730937125093233609804027496712615809799125180993956111988463737491439292917414927103865549936580307126585398704109755205746199459108122796939454206602299772017177546809725000768598584931180952769954914264667451285720248638963625742373110244235586195979054169156832017757783658992352307189791010615072478159982398286562325605311190879270543297550566776395338534889786081261914111807420244788259770812639439194191132353602345995238522738404268664571596589715478881649215939947871021008059193962503811848412113980225349599217744938868117347461485769218109408466784635240353748798233917610667361268507658595662058892270642962524725145839722976477208086911527709791015240202246384030707018044950694761477257117262157008545758739554209623721477344979933587128320071855419007330914570276806035724147922170644067676780449449413307692830332313826656192198212683487856252005684937888933859827397807195311103751009617494367210479153338658089526", 10).unwrap();
+        Keypair { p, q, y, k, h}
+    }
+    fn keypair_precom_770() -> Keypair {
+        let p = BigInt::from_str_radix("1364920229839349103537869760921372966162756393368970913804988322913479689665224960668395865514818527668687730983487202871938591567492706231197047131310033017749054073120111060973003091480534432919046324066813600593036204706137492777419610967496622170799172450492365178413371202658296622984276413182062739060630218193848442045212898499590534710136704225683630497387724590391426779593540991768921520313293180182665335238311570683677253632853010569253771746378261905017982735101343585839106301210728797034044281206694655991329067132674025455617", 10).unwrap();
+        let q = BigInt::from_str_radix("1993093912651934637055912440746116416158839596056683644529389131879222714442051872948340232959292838633946995608593584798121983165065057206068582562884790349046148760552160490056886015534331328395415312469231436470862505510787752759110272688502403267387376466327592174656907153269858412099939417176409106239350677775532849768187136122494560353634003318078610977625112248133797863828352261261972262148818138932326619839445626934642696830431600993523858315712495458255720118303595616819226474834186050865858116992005712365229991623332046461463", 10).unwrap();
+        let y = BigInt::from_str_radix("4325330414316954984988350514879336790969870316668350247000629688102986859096898759552251874380050569091685833797922815140536744111246373260152487157016603599138177060273033496157644790217842335853953193542652280587213699067944557244467086184157262890386145406796009316699713276635642088911609801259211884236286461674895206473410228948656339807934429391178339475398157239008386426177911087960209259976888779902139500950032146238561701040245392892735880646838674800269157391159940367918340921400502753788061585747447973034380287253980013911850111818956594091675838559769219586072027072459865771115137513455476440780733778979071079087612853403612274949260510605768516768940648665940050905757797864139034246090220533697281856484987696903362842025511235704151144183797683647966008115123780512888096185502401644927135638193170901395221605523269532662298459218481557324335332859689609783670020986649197712106344117178939245374687377048482601941703991109841508417453226130613610491925098350741631168835889509523919364843322598252760161620697329415412726655132533157659836816155703230386531", 10).unwrap();
+        let k: usize = 769;
+        let h = BigInt::from_str_radix("69458934293098257621295941622783896704144696970383539943933414587520392616557521677583643802952654279354684671667845690053869107114783063684249965267983383575588108067137152169258771746241532464606752110962364261307508517782218417272623163068021563307853700261902463540526377131828804698869423589756344965494172402908863266480384254423216325814570898970692841164821310870252635007346828332427670959745090659663087071782036991892775639292176553356165491017026884531899187654249975437075856552241172596593500926873739494969546833909786374134573025280375846604600531699425523472042480651834101528748433700468664352267655756744464679777437762260002906923985997324442650375338379513118877790539031028517304136930196899771528736956981161919843390432029837529974551946907739553284691734495522506618582200161701438209900882594307074133382523648082795548328542995420860516061400061851762691708355642598159464727151819331731773488476297904554459935055869993603951378942709594816221932676220044991013746659823490852403970566064349187301911182214652211331456937417445296946288881530963170431", 10).unwrap();
+        Keypair { p, q, y, k, h}
+    }
+    fn keypair_with_precomputated_prime(
+        bit_length: usize, 
+        msg_length: usize, 
+        p: &BigInt, 
+        q: &BigInt, 
+        y: &BigInt,
+        h: &BigInt,
+    ) -> Keypair {
+        Keypair { p: p.clone(), q: q.clone(), y: y.clone(), k: msg_length, h: h.clone()}
+    }
+    fn keypair_with_modulus_size(bit_length: usize, msg_length: usize) -> Keypair {
+        let msgsize: u32 = msg_length as u32;
+        // let mut t = BigInt::from(1);
+        let mut t = BigInt::new();
+        let mut tmp = BigInt::new();
+        
+        /// pseudo_safeness_divisor: 2^msg_bit
+        let pseudo_safeness_divisor = BigInt::from(2).pow(msgsize);
+        let mut pseudo_test_p = BigInt::new();
+        let mut pseudo_test_q = BigInt::new();
+
+        // pick p from 2~2^msg_len, where p = 1 mod 2^msg_len
+        let mut p = BigInt::sample(bit_length / 2);
+        let mut p_final = BigInt::new();
+
+        let mut modulus = BigInt::new();
+        // modulus = p mod 2^k - 실질적 remainder
+        modulus = p.modulus(&pseudo_safeness_divisor);
+
+        p = p - modulus;
+        p = p + 1;
+
+        // p -= p.clone() % BigInt::from(2).pow(msgsize) + 1;
+
+        // origin code에서 while 문 내부
+        loop {
+            // info!("p_test: {:?}", p_test);
+            if p.is_probable_prime(30) {
+                info!("p_test.probab_prime accepted");
+    
+                tmp = p.clone() - 1;
+                // pseudo_test_p: p_prime
+                pseudo_test_p = tmp / pseudo_safeness_divisor.clone();
+                if pseudo_test_p.is_probable_prime(30) {
+                    p_final = p.clone();
+                // info!("pseudo_test_p.probab_prime accepted") 
+                    break;
+                }
+            }    
+            p += pseudo_safeness_divisor.clone();
+        }
+
+        let mut q = BigInt::sample_prime(bit_length / 2).next_prime();
+        let mut q_final = BigInt::new();
+
+        // origin code에서 while 문 내부
+        loop {
+            if q.is_probable_prime(30){
+                // info!("q_test.probab_prime accepted");
+                tmp = q.clone() % 4;
+                if tmp.cmp(&BigInt::from(3)).is_eq() {
+                    q_final = q.clone();
+                    // info!("q_test % 4 == 3");
+                    break;
+                }
+            }
+            q = q.next_prime();
+        }
+        // info!("q loop finished");
+        let mut y = BigInt::sample_prime(bit_length);
+        while BigInt::jacobi(&y, &p) != -1 || BigInt::jacobi(&y, &q) != -1 {
+            y = BigInt::sample_prime(bit_length);
+        }
+
+        let mut x = BigInt::sample_prime(bit_length);
+        while BigInt::jacobi(&x, &p) != -1 || BigInt::jacobi(&x, &q) != -1 {
+            x = BigInt::sample_prime(bit_length);
+        }
+
+        let k: usize = msg_length;
+
+        let mut h = BigInt::mod_pow(&x, &BigInt::ui_pow_ui(2, k.clone() as u32), &(p_final.clone()*q_final.clone()));
+        Keypair { p: p_final, q: q_final, y, k, h }
     }
 
-    fn keypair_safe_primes_with_modulus_size(bit_length: usize) -> Keypair {
-        let p = BigInt::sample_safe_prime(bit_length / 2);
-        let q = BigInt::sample_safe_prime(bit_length / 2);
-        Keypair { p, q }
+    fn keypair_with_modulus_size_modified(bit_length: usize, msg_length: usize) -> Keypair {
+        let msgsize: u32 = msg_length as u32;
+        // let mut t = BigInt::from(1);
+        let mut t = BigInt::new();
+        let mut tmp = BigInt::new();
+        
+        /// pseudo_safeness_divisor: 2^msg_bit
+        let pseudo_safeness_divisor = BigInt::from(2).pow(msgsize);
+        let mut pseudo_test_p = BigInt::new();
+        let mut pseudo_test_q = BigInt::new();
+
+        // pick p from 2~2^msg_len, where p = 1 mod 2^msg_len
+        // let mut p = BigInt::sample(bit_length / 2);
+        let mut p_final = BigInt::new();
+
+        let mut p_prime = BigInt::sample_prime(bit_length/2 - msg_length);
+        let mut p = BigInt::new();
+
+        loop {
+            p = p_prime.clone() * pseudo_safeness_divisor.clone() + 1;
+            if BigInt::is_probable_prime(&p, 30) {
+                p_final = p.clone();
+                break;
+            }
+            p_prime = p_prime.next_prime();
+        }
+
+        // let mut modulus = BigInt::new();
+        // // modulus = p mod 2^k - 실질적 remainder
+        // modulus = p.modulus(&pseudo_safeness_divisor);
+
+        // p = p - modulus;
+        // p = p + 1;
+
+        // // p -= p.clone() % BigInt::from(2).pow(msgsize) + 1;
+
+        // // origin code에서 while 문 내부
+        // loop {
+        //     // info!("p_test: {:?}", p_test);
+        //     if p.is_probable_prime(30) {
+        //         info!("p_test.probab_prime accepted");
+    
+        //         tmp = p.clone() - 1;
+        //         // pseudo_test_p: p_prime
+        //         pseudo_test_p = tmp / pseudo_safeness_divisor.clone();
+        //         if pseudo_test_p.is_probable_prime(30) {
+        //             p_final = p.clone();
+        //         // info!("pseudo_test_p.probab_prime accepted") 
+        //             break;
+        //         }
+        //     }    
+        //     p += pseudo_safeness_divisor.clone();
+        // }
+
+        let mut q = BigInt::sample_prime(bit_length / 2).next_prime();
+        let mut q_final = BigInt::new();
+
+        // origin code에서 while 문 내부
+        loop {
+            if q.is_probable_prime(30){
+                // info!("q_test.probab_prime accepted");
+                tmp = q.clone() % 4;
+                if tmp.cmp(&BigInt::from(3)).is_eq() {
+                    q_final = q.clone();
+                    // info!("q_test % 4 == 3");
+                    break;
+                }
+            }
+            q = q.next_prime();
+        }
+        // info!("q loop finished");
+        let mut y = BigInt::sample_prime(bit_length);
+        while BigInt::jacobi(&y, &p) != -1 || BigInt::jacobi(&y, &q) != -1 {
+            y = BigInt::sample_prime(bit_length);
+        }
+
+        let mut x = BigInt::sample_prime(bit_length);
+        while BigInt::jacobi(&x, &p) != -1 || BigInt::jacobi(&x, &q) != -1 {
+            x = BigInt::sample_prime(bit_length);
+        }
+
+        let k: usize = msg_length;
+
+        let mut h = BigInt::mod_pow(&x, &BigInt::ui_pow_ui(2, k.clone() as u32), &(p_final.clone()*q_final.clone()));
+        Keypair { p: p_final, q: q_final, y, k, h }
+    }
+
+    fn keypair_safe_primes_with_modulus_size(bit_length: usize, msg_length: usize) -> Keypair {
+        let msgsize: u32 = msg_length as u32;
+        // let mut t = BigInt::from(1);
+        let mut t = BigInt::new();
+        let mut tmp = BigInt::new();
+        
+        let mut pseudo_safeness_divisor = BigInt::from(2).pow(msgsize);
+        let mut pseudo_test_p = BigInt::new();
+        let mut pseudo_test_q = BigInt::new();
+
+
+
+        // 얘 왜이러냐 
+        // pick p from 2~2^msg_len, where p = 1 mod 2^msg_len
+        let mut p = BigInt::sample_safe_prime(bit_length / 2);
+        let mut p_final = BigInt::new();
+        
+        // p -= p.clone() % BigInt::ui_pow_ui(2, msgsize) + 1;
+        println!("pfinal_size {:?}", p_final.bit_length());
+        // p_final = p.clone();
+
+        // origin code에서 while 문 내부
+        loop {
+            // info!("p_test: {:?}", p_test);
+            if p.is_probable_prime(30) {
+                // info!("p_test.probab_prime accepted");
+    
+                tmp = p.clone() - 1;
+                pseudo_test_p = tmp / pseudo_safeness_divisor.clone();
+                if pseudo_test_p.is_probable_prime(30) {
+                    p_final = p.clone();
+                // info!("pseudo_test_p.probab_prime accepted") 
+                    println!("pfinal_size {:?}", p_final.bit_length());
+                    break;
+                }
+            }    
+            p += pseudo_safeness_divisor.clone();
+        }
+
+        let mut q = BigInt::sample_safe_prime(bit_length / 2).next_prime();
+        let mut q_final = BigInt::new();
+
+        // origin code에서 while 문 내부
+        loop {
+            if q.is_probable_prime(30){
+                // info!("q_test.probab_prime accepted");
+                tmp = q.clone() % 4;
+                if tmp.cmp(&BigInt::from(3)).is_eq() {
+                    q_final = q.clone();
+                    // info!("q_test % 4 == 3");
+                    println!("qfinal_size {:?}", q_final.bit_length());
+                    break;
+                }
+            }
+            q = q.next_prime();
+        }
+        // info!("q loop finished");
+
+        println!("bit_len {:?}", bit_length);
+        let mut y = BigInt::sample_prime(bit_length);
+        while BigInt::jacobi(&y, &p_final) != -1 || BigInt::jacobi(&y, &q_final) != -1 {
+            print!("jacobitest");
+            y = BigInt::sample_prime(bit_length);
+        }
+
+        let mut x = BigInt::sample_prime(bit_length);
+        while BigInt::jacobi(&x, &p_final) != -1 || BigInt::jacobi(&x, &q_final) != -1 {
+            print!("jacobitest");
+            x = BigInt::sample_prime(bit_length);
+        }
+
+        let k: usize = msg_length;
+        let exp_k = BigInt::ui_pow_ui(2, msgsize as u32);
+        println!("msgsize {:?}", msgsize);
+        println!("exp k {:?}", exp_k);
+        let mut h = BigInt::mod_pow(&x, &exp_k, &BigInt::mul(&p_final, &q_final));
+
+        let h_exp = (p_final.clone() - 1) / exp_k.clone();
+        assert_eq!( BigInt::mod_pow(&h, &h_exp, &p_final), BigInt::one());
+
+        Keypair { p: p_final, q: q_final, y, k, h }
+        // let p = BigInt::sample_safe_prime(bit_length / 2);
+        // let q = BigInt::sample_safe_prime(bit_length / 2);
+        // let y = BigInt::sample_safe_prime(bit_length / 2);
+        // let k: usize = bit_length;
+        // Keypair { p, q, y, k }
     }
 }
 

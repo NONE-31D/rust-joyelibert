@@ -15,9 +15,15 @@ pub use traits::*;
 
 pub use curv::arithmetic::BigInt;
 
+pub use std::collections::HashMap;
+
+
 /// Main struct onto which most operations are added.
 pub struct Paillier;
 
+pub struct JoyeLibert;
+
+/// should add y for jl? 
 /// Keypair from which encryption and decryption keys can be derived.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Keypair {
@@ -26,42 +32,82 @@ pub struct Keypair {
 
     #[serde(with = "crate::serialize::bigint")]
     pub q: BigInt, // TODO[Morten] okay to make non-public?
-}
-
-/// Public encryption key with no precomputed values.
-///
-/// Used e.g. for serialization of `EncryptionKey`.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct MinimalEncryptionKey {
-    #[serde(with = "crate::serialize::bigint")]
-    pub n: BigInt,
-}
-
-/// Private decryption key with no precomputed values.
-///
-/// Used e.g. for serialization of `DecryptionKey`.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct MinimalDecryptionKey {
-    #[serde(with = "crate::serialize::bigint")]
-    pub p: BigInt,
 
     #[serde(with = "crate::serialize::bigint")]
-    pub q: BigInt,
+    pub y: BigInt, 
+
+    // #[serde(with = "crate::serialize::bigint")]
+    pub k: usize, //TODO: is usize a proper type here?  
+
+    #[serde(with = "crate::serialize::bigint")]
+    pub h: BigInt, 
+
 }
+
+// /// Set default value for keygen
+// /// p, q, => 3
+// /// y => 5
+// /// k = 3072: N-bit for jl enc.
+// impl Default for Keypair {
+//     fn default() -> Self {
+//         Self {
+//             p: BigInt::from(3),
+//             q: BigInt::from(3),
+//             y: BigInt::from(5),
+//             k: BigInt::from(5),
+//         }
+//     }
+// }
+
+
+// /// Public encryption key with no precomputed values.
+// ///
+// /// Used e.g. for serialization of `EncryptionKey`.
+// #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+// pub struct MinimalEncryptionKey {
+//     #[serde(with = "crate::serialize::bigint")]
+//     pub n: BigInt,
+// }
+
+// /// Private decryption key with no precomputed values.
+// ///
+// /// Used e.g. for serialization of `DecryptionKey`.
+// #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+// pub struct MinimalDecryptionKey {
+//     #[serde(with = "crate::serialize::bigint")]
+//     pub p: BigInt,
+
+//     #[serde(with = "crate::serialize::bigint")]
+//     pub q: BigInt,
+// }
 
 /// Public encryption key.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EncryptionKey {
     pub n: BigInt,  // the modulus
-    pub nn: BigInt, // the modulus squared
+    pub y: BigInt,
+    pub k: usize,
+    pub h: BigInt,
 }
 
 /// Private decryption key.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DecryptionKey {
-    pub p: BigInt, // first prime
-    pub q: BigInt, // second prime
+    pub p: BigInt, // n = p*q
+    pub q: BigInt,
+    pub y: BigInt,
+    pub k: usize, // msg bit size
 }
+
+/// TODO: s값 내부에 넣어서 k같은거 관련되게 세팅 
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+
+pub struct DecryptionTable {
+    pub s: usize,
+    pub TB: HashMap<BigInt, u32>,
+    pub TD: Vec<BigInt>,
+}
+
 
 /// Unencrypted message without type information.
 ///

@@ -1,19 +1,34 @@
 //! Abstract operations exposed by the library.
 
+use std::time::Instant;
+
+use curv::BigInt;
+
 /// Secure generation of fresh key pairs.
 pub trait KeyGeneration<KP> {
     /// Generate fresh key pair with currently recommended security level (2048 bit modulus).
     fn keypair() -> KP {
-        Self::keypair_with_modulus_size(2048)
+        Self::keypair_with_modulus_size(3072, 768 )
     }
     fn keypair_safe_primes() -> KP {
-        Self::keypair_safe_primes_with_modulus_size(2048)
+        Self::keypair_safe_primes_with_modulus_size(3072, 768)
     }
     /// Generate fresh key pair with security level specified as the `bit_length` of the modulus.
     ///
     /// Currently recommended security level is a minimum of 2048 bits.
-    fn keypair_with_modulus_size(big_length: usize) -> KP;
-    fn keypair_safe_primes_with_modulus_size(big_length: usize) -> KP;
+    fn keypair_with_modulus_size(big_length: usize, msg_length: usize) -> KP;
+    fn keypair_with_modulus_size_modified(big_length: usize, msg_length: usize) -> KP;
+    fn keypair_safe_primes_with_modulus_size(big_length: usize, msg_length: usize) -> KP;
+    fn keypair_with_precomputated_prime(
+        bit_length: usize, 
+        msg_length: usize, 
+        p: &BigInt, 
+        q: &BigInt, 
+        y: &BigInt,
+        h: &BigInt,
+    ) -> KP;
+    fn keypair_precom() -> KP;
+    fn keypair_precom_770() -> KP;
 }
 
 pub trait PrecomputeRandomness<EK, R, PR> {
@@ -31,9 +46,22 @@ pub trait EncryptWithChosenRandomness<EK, PT, R, CT> {
 }
 
 /// Decryption of ciphertext.
-pub trait Decrypt<DK, CT, PT> {
+pub trait Decrypt<DK, CT, PT, DT> {
     /// Decrypt ciphertext `c` using key `dk` into a plaintext.
-    fn decrypt(ek: &DK, c: CT) -> PT;
+    fn decrypt(ek: &DK, c: CT, dt: &mut DT) -> PT;
+    fn decrypt2(ek: &DK, c: CT, dt: &DT, start: Instant) -> PT;
+    fn test();
+    // fn precom_table(ek: &DK, c: CT) -> PT;
+}
+
+/// Precomutated table used in decryption
+pub trait PrecomputeTable<DK, CT, DT, S> {
+    fn precom_table(ek: &DK, c: CT, dt: &mut DT);
+    fn precom_table_with_size(ek: &DK, c: CT, dt: &mut DT, s: S);
+}
+
+pub trait TestFunc {
+    fn test_();
 }
 
 /// Opening of ciphertext.

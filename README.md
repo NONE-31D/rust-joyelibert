@@ -130,3 +130,4 @@ and several companies have invested resources:
 - [Snips](https://github.com/snipsco): privacy-preserving analytics
 - [KZen networks](https://github.com/KZen-networks): multi-party signatures
 
+# rust-joyelibert
